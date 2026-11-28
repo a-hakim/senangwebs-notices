@@ -10,14 +10,23 @@ package: senangwebs-notices
 ## Quick Reference
 
 - **Purpose**: Replace native dialogs and display modal notices or stackable toasts
-- **Source**: `src/js/swn.js` and `src/css/swn.css`
-- **Build output**: UMD `dist/swn.js` / `dist/swn.min.js`, ESM `dist/swn.mjs`, CommonJS `dist/swn.cjs`, CSS, source maps, and TypeScript declarations
-- **Dependencies**: None at runtime
-- **Validation**: `npm run build`, `npm test`, `npm run test:package`, `npm run test:browser`, and `npm audit --audit-level=high`. Obtain user permission before running unit tests unless already authorized in the session.
+- **Entry**: `src/js/swn.js` and `src/css/swn.css` → UMD `dist/swn.js` / `dist/swn.min.js`, ESM `dist/swn.mjs` (module), CommonJS `dist/swn.cjs` (main), CSS, and source maps
+- **Global**: `SWN`
+- **Types**: `dist/swn.d.ts`, `dist/swn.d.cts`, `dist/swn.d.mts`
+- **Dependencies**: none at runtime
+- **Scripts**: `npm run build`, `npm run dev`, `npm test`, `npm run test:browser`, `npm run test:package`, `npm run prepack`
 
 ## Workflow
 
-Work from the repository root. Read `README.md`, `package.json`, and the relevant source before editing. Preserve the instance-based API, existing `data-swn-*` attributes, and backward-compatible result shapes. Run `npm run build` after source or CSS changes because `dist/` is published.
+Work from the repository root. Read `README.md`, `package.json`, and the source files you will touch before editing. Match existing patterns and the `swn-` CSS prefix. Preserve the instance-based API, existing `data-swn-*` attributes, and backward-compatible result shapes. Run `npm run build` after source or CSS changes because `dist/` is published.
+
+## HTML Data Attributes
+
+### Template hooks (inside a `<template>` passed as `template`)
+`data-swn` (notice container), `data-swn-title`, `data-swn-body`, `data-swn-buttons`, `data-swn-ok`, `data-swn-cancel`, `data-swn-input`, `data-swn-close`, `data-swn-validation`, `data-swn-timer-bar`
+
+### Trigger attributes (on an element with `data-swn-trigger`)
+`data-swn-title`, `data-swn-ok-text`, `data-swn-cancel-text`, `data-swn-template`, `data-swn-position`, `data-swn-bg-color`, `data-swn-bg-opacity`, `data-swn-bg-blur`, `data-swn-z-index`, `data-swn-close-on-overlay-click`, `data-swn-show-close-button`, `data-swn-html`, `data-swn-timer`, `data-swn-timer-progress-bar`, `data-swn-input-type`, `data-swn-animation`
 
 ## JavaScript API
 
@@ -71,11 +80,11 @@ swn.uninstall(); // restore the original browser functions
 swn.destroy();   // close notices owned by this instance
 ```
 
-### Custom Events
+### Events
 
 `swn:open`, `swn:close`, `swn:confirm`, `swn:cancel`
 
-## Options Reference
+### Options
 
 | Option | Values | Description |
 |---|---|---|
@@ -98,6 +107,14 @@ swn.destroy();   // close notices owned by this instance
 | `zIndex` | number | Overlay stacking level |
 | `onOpen`, `onClose` | function | Lifecycle callbacks |
 
+## Focus Areas
+
+- Promise-based alert, confirm, prompt, and toast flows with structured results
+- Sequential queues and native-dialog replacement (`install()` / `uninstall()`)
+- Template-driven rendering through `data-swn-*` hooks
+- Modal scroll locking, focus trapping, and toast stacking per position
+- Prompt validation via `preConfirm`, including async validation
+
 ## Implementation Guidance
 
 - Keep modal scroll locking global across instances; toasts must not lock body scrolling.
@@ -115,10 +132,12 @@ swn.destroy();   // close notices owned by this instance
 
 ```bash
 npm run build
-npm test
 npm run test:package
 npm run test:browser
 npm audit --audit-level=high
+npm test          # vitest unit tests
 ```
 
 Also exercise the affected flow in `examples/index.html` or `examples/simple.html` for DOM behavior that the build cannot validate.
+
+Ask the user before running any unit tests, including scripts that run them, unless they have already allowed it in this session.
